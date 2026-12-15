@@ -154,6 +154,13 @@ def skip(settings: Settings, args: argparse.Namespace) -> None:
     print(f"{day}: nothing will be posted.")
 
 
+def unskip(settings: Settings, args: argparse.Namespace) -> None:
+    day = date.fromisoformat(args.date) if args.date else today(settings)
+    with service.single_run(LOCK):
+        service.unskip(db.connect(settings.database), settings.require_channel(), day)
+    print(f"{day}: will be posted as normal.")
+
+
 HISTORY = (
     "SELECT h.publishing_date, v.english_word, v.tamil_equivalents, h.status, h.retry_count,"
     " h.message_id, h.error_message, h.published_at, v.source_url"
@@ -282,6 +289,9 @@ def build_parser() -> argparse.ArgumentParser:
     outcome.add_argument("--not-published", action="store_false", dest="published")
     fix.add_argument("--date", help="YYYY-MM-DD, default today")
     command("skip", skip, "post nothing on a day").add_argument(
+        "--date", help="YYYY-MM-DD, default today"
+    )
+    command("unskip", unskip, "undo skip for a day").add_argument(
         "--date", help="YYYY-MM-DD, default today"
     )
     command("history", history, "show recent posts").add_argument("--count", type=int, default=14)

@@ -13,7 +13,7 @@ Any 64-bit Linux with systemd should work. Commands assume the user `admin` and 
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh     # installs to ~/.local/bin
-git clone <repository-url> ~/tamil-word             # or copy the folder
+git clone https://github.com/khaleeljageer/tamil-word-daily.git ~/tamil-word
 cd ~/tamil-word
 ~/.local/bin/uv sync --frozen                        # exact versions from uv.lock
 ~/.local/bin/uv run pytest -q                        # all tests should pass
@@ -104,7 +104,7 @@ The WhatsApp login is deliberately not backed up: after a new SD card, link the 
 
 ```bash
 cd ~/tamil-word
-git pull            # or copy the new files, keeping data/ and .env
+git pull
 uv sync --frozen
 uv run pytest -q
 sudo scripts/install-systemd.sh   # only if files in systemd/ changed

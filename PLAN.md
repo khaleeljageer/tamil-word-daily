@@ -119,7 +119,8 @@ The laptop's WhatsApp login was logged out on 2026-12-15; the Pi's still works.
 `publish --live` at 08:00, 08:05, 08:10 and 08:15 IST (later runs do nothing once posted; no catch-up if the Pi was
 off). The service runs as `admin`, can write only `data/`, and waits for network and clock sync. Installed with
 `sudo scripts/install-systemd.sh`. `.env` on the Pi has `DRY_RUN=false`. 2026-12-15 was skipped with the new
-`skip` command, so the first real post is 2026-12-16 08:00. Pass mark: 7 posts in a row, 16-22 December.
+`skip` command; the skip was then removed, so the first real post is 2026-12-15 08:00 (*Empire*). Pass mark:
+7 posts in a row, 15-21 December. New `unskip` command.
 **Alert and backup (2026-12-15): done, live-tested.** `tamil-word-check.timer` at 08:20 IST (and at boot if
 missed) runs `backup` (verified copy, 14 kept) then `check`, which messages the owner's own WhatsApp chat if today's
 post is not PUBLISHED/SKIPPED, the backup is over a day old, or fewer than 30 words remain. `restore` added.

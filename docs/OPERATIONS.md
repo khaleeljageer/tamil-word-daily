@@ -25,6 +25,7 @@ To ban a word for good, add it to `config/blocklist.txt`. It takes effect at the
 | `upcoming [--count N]` | Next words in the queue |
 | `reject WORD...` | Remove words from the queue |
 | `skip [--date YYYY-MM-DD]` | Post nothing on that day (default today) |
+| `unskip [--date YYYY-MM-DD]` | Undo `skip` |
 | `preview` | Today's post; sends and saves nothing |
 | `publish [--live]` | Post today's word; without `--live` it is a preview. `--live` also needs `DRY_RUN=false` |
 | `resolve --published` / `--not-published` `[--date]` | Record what you saw in the channel after an uncertain post |

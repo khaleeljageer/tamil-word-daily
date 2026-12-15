@@ -30,6 +30,7 @@ https://ta.wiktionary.org/wiki/empire
 ## Quick start
 
 ```bash
+git clone https://github.com/khaleeljageer/tamil-word-daily.git && cd tamil-word-daily
 uv sync
 uv run tamil-word auth                 # scan the QR code: WhatsApp > Linked devices
 uv run tamil-word channels             # copy your channel's ID

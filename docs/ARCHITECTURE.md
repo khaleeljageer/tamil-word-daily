@@ -71,7 +71,7 @@ word as a placeholder; that word stays in the queue.
 
 ## Testing
 
-`uv run pytest` runs 82 tests in about two seconds, with no network or WhatsApp. They cover extraction, the client's
+`uv run pytest` runs 84 tests in about two seconds, with no network or WhatsApp. They cover extraction, the client's
 rate-limit handling, the queue, every publishing state, a process killed mid-send, the worker protocol (with fake
 workers that crash, hang or succeed), backups and restore, the health check, settings, and command wiring.
 Live behaviour was checked by hand on the Pi: posting, reboot, reading posts back, the sandboxed services, and the

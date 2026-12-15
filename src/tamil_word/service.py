@@ -230,6 +230,17 @@ def skip(db: sqlite3.Connection, channel: str, day: date) -> None:
         )
 
 
+def unskip(db: sqlite3.Connection, channel: str, day: date) -> None:
+    """Undo skip: the day will be posted by the next publishing run."""
+    with db:
+        removed = db.execute(
+            "DELETE FROM history WHERE channel_id = ? AND publishing_date = ? AND status = 'SKIPPED'",
+            (channel, day.isoformat()),
+        ).rowcount
+    if not removed:
+        raise NeedsAttention(f"{day} is not marked as skipped.")
+
+
 def resolve(db: sqlite3.Connection, channel: str, day: date, *, published: bool) -> str:
     """Record what a person saw in the channel for an UNKNOWN post."""
     row = db.execute(

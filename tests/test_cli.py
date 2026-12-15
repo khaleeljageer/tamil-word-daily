@@ -15,6 +15,7 @@ COMMANDS = {
     "publish": [],
     "resolve": ["--published"],
     "skip": [],
+    "unskip": [],
     "history": [],
     "export": ["out.csv"],
     "status": [],

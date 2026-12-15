@@ -222,3 +222,11 @@ def test_a_published_day_cannot_be_skipped(database):
     run(database, FakePublisher())
     with pytest.raises(service.NeedsAttention, match="PUBLISHED"):
         service.skip(database, CHANNEL, DAY)
+
+
+def test_unskip_restores_a_normal_day(database):
+    service.skip(database, CHANNEL, DAY)
+    service.unskip(database, CHANNEL, DAY)
+    assert run(database, FakePublisher()).status == "PUBLISHED"
+    with pytest.raises(service.NeedsAttention, match="not marked"):
+        service.unskip(database, CHANNEL, DAY)
