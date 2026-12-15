@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily Tamil word at 08:00 IST, retried until 08:15
+
+[Timer]
+# Later runs do nothing once the day's post is out, so retries are safe.
+OnCalendar=*-*-* 08:00,05,10,15:00 Asia/Kolkata
+AccuracySec=1s
+# No catch-up: if the Pi was off at 08:00, it does not post later in the day.
+Persistent=false
+
+[Install]
+WantedBy=timers.target

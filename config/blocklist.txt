@@ -1,0 +1,19 @@
+# Words never to publish. Separate with spaces or new lines; # starts a comment.
+
+# Grammar words: no useful one-to-one Tamil word
+about above after also although among another because been before being below between both
+cannot could does doing down each either else even ever every from gonna gotta have having
+hers herself himself into itself just many might more most much must myself neither never
+none once only onto other others ought ours ourselves over same shall should some such than
+that their theirs them themselves then there these they this those though through thus unless
+until upon very wanna were what whatever when whenever where whether which while whom whose
+will with within without would your yours yourself yourselves
+
+# Sexual, abusive or otherwise unsuitable for a public channel
+anal anus ass bastard bitch boob boobs breast breasts cock crap cunt damn dick fuck fucked
+fucking gang gay hell hooker lesbian naked nude orgasm penis porn prostitute pussy rape raped
+rapist sex sexual sexually sexy shit slut suicide vagina whore nigger nazi
+
+# Religious and personal names
+allah bible buddha christ christian christians christmas easter hindu islam islamic jesus
+jewish jews muslim muslims quran

@@ -1,0 +1,28 @@
+[project]
+name = "tamil-word"
+version = "0.1.0"
+description = "Daily Tamil word publisher for a WhatsApp Channel"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = [
+    "httpx>=0.29.0",
+    "neonize==0.12.4",
+    "wordfreq>=3.1.1",
+]
+
+[project.scripts]
+tamil-word = "tamil_word.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.25,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.7",
+]
+
+[tool.ruff]
+line-length = 100

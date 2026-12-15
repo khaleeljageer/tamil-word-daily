@@ -1,0 +1,27 @@
+[Unit]
+Description=Back up the Tamil word database and alert if today's post failed
+Wants=network-online.target
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@USER@
+WorkingDirectory=@DIR@
+# "-": a failed backup must not stop the check, which reports the stale backup itself.
+ExecStart=-@DIR@/.venv/bin/tamil-word backup
+ExecStart=@DIR@/.venv/bin/tamil-word check
+TimeoutStartSec=5min
+Environment=PYTHONUNBUFFERED=1
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@DIR@/data
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+UMask=0077

@@ -1,0 +1,27 @@
+[Unit]
+Description=Post today's Tamil word to the WhatsApp Channel
+Wants=network-online.target
+# time-sync.target: never trust the date before the clock is set from the internet
+After=network-online.target time-sync.target
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@USER@
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/tamil-word publish --live
+TimeoutStartSec=10min
+Environment=PYTHONUNBUFFERED=1
+
+# Least privilege: the app can write only its data folder.
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@DIR@/data
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+UMask=0077
