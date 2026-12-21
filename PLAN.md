@@ -121,6 +121,14 @@ off). The service runs as `admin`, can write only `data/`, and waits for network
 `sudo scripts/install-systemd.sh`. `.env` on the Pi has `DRY_RUN=false`. 2026-12-15 was skipped with the new
 `skip` command; the skip was then removed, so the first real post is 2026-12-15 08:00 (*Empire*). Pass mark:
 7 posts in a row, 15-21 December. New `unskip` command.
+**Phase 4 passed (2026-12-21): 7 of 7 posts on time**, 15-21 December, no retries, every 08:20 check "All
+fine", including after an unplanned reboot on 19 December.
+**Phase 5 status (2026-12-21): live, power-saving week started.** EEPROM now `POWER_OFF_ON_HALT=1`,
+`WAKE_ON_GPIO=0`. 10-minute wake test passed: off at 08:24, back at 08:33:33 for an 08:33:24 alarm. New commands
+`wake`, `can-sleep`, `power-off`; `tamil-word-power.timer` at 08:30, `tamil-word-wake.service` at every boot;
+`POWER_SAVING=true`, `WAKE_TIME=07:45`. The journal is now persistent (Raspberry Pi OS keeps it in memory by
+default, which would erase the evidence at every shutdown). First unattended cycle: off 21 Dec 08:36, wake
+22 Dec 07:45. Pass mark: 7 cycles in a row, 22-28 December.
 **Alert and backup (2026-12-15): done, live-tested.** `tamil-word-check.timer` at 08:20 IST (and at boot if
 missed) runs `backup` (verified copy, 14 kept) then `check`, which messages the owner's own WhatsApp chat if today's
 post is not PUBLISHED/SKIPPED, the backup is over a day old, or fewer than 30 words remain. `restore` added.

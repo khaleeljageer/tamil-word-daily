@@ -89,7 +89,8 @@ This installs these units from `systemd/`:
 | `tamil-word-wake.service` | Every boot | `wake`: sets the RTC alarm for the next morning |
 
 The services run as your user and can write only `data/`. The script also enables
-`systemd-time-wait-sync`, so nothing runs before the clock is set from the internet.
+`systemd-time-wait-sync`, so nothing runs before the clock is set from the internet, and keeps the system logs
+across shutdowns (at most 200 MB).
 
 ## 8. Power saving (optional, Raspberry Pi 5)
 
