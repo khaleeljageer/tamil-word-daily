@@ -1,0 +1,23 @@
+[Unit]
+Description=Shut down after the day's post, with the RTC alarm set for tomorrow
+# Wait for any post or check still running.
+After=tamil-word.service tamil-word-check.service
+
+[Service]
+Type=oneshot
+User=@USER@
+Group=@USER@
+WorkingDirectory=@DIR@
+# As the app user: skip quietly (stay on) unless today's post is done and POWER_SAVING=true.
+ExecCondition=@DIR@/.venv/bin/tamil-word can-sleep
+# "+" runs as root, needed only to write the RTC alarm and power off. It still stays on
+# if someone is logged in over SSH, the stay-on file exists, or the clocks disagree.
+ExecStart=+@DIR@/.venv/bin/tamil-word power-off
+Environment=PYTHONUNBUFFERED=1
+
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=@DIR@/data
+UMask=0077

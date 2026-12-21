@@ -55,6 +55,11 @@ survives and knows whether sending had started (`attempting` is reported just be
 **SQLite in WAL mode, `synchronous=FULL`.** Survives power loss. Backups use SQLite's online backup API, are
 converted to a single file, and are integrity-checked before they replace anything.
 
+**Power saving by the Pi 5 RTC, failing towards "on".** A Pi that is off cannot be reached, so every doubt keeps
+it on: the day not posted, an SSH login, a `stay-on` file, unsynchronised or disagreeing clocks. The wake alarm is
+read back from the hardware before shutting down and set again at every boot. Only `power-off` and `wake` run as
+root; the decision that needs the database (`can-sleep`) runs as the app user, so root never opens it.
+
 **Alerts by WhatsApp to yourself.** Free, and you already read WhatsApp. Limitation: if the WhatsApp login itself
 is lost, the alert cannot be delivered; the logs still show it.
 
@@ -71,7 +76,7 @@ word as a placeholder; that word stays in the queue.
 
 ## Testing
 
-`uv run pytest` runs 84 tests in about two seconds, with no network or WhatsApp. They cover extraction, the client's
+`uv run pytest` runs 100 tests in about two seconds, with no network or WhatsApp. They cover extraction, the client's
 rate-limit handling, the queue, every publishing state, a process killed mid-send, the worker protocol (with fake
 workers that crash, hang or succeed), backups and restore, the health check, settings, and command wiring.
 Live behaviour was checked by hand on the Pi: posting, reboot, reading posts back, the sandboxed services, and the

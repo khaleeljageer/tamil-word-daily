@@ -7,6 +7,16 @@ Run commands from the project folder: `uv run tamil-word <command>` (or `.venv/b
 The Pi posts at 08:00. At 08:20 it backs up the database and checks the day. If something is wrong you get a
 WhatsApp message from yourself starting with ⚠️. No message means all is well.
 
+With power saving on, the Pi wakes at 07:45 and shuts down at 08:30 if the day went well. To reach it
+at another time, replug its power. To keep it on for maintenance:
+
+```bash
+touch data/stay-on      # stays on until you remove it
+rm data/stay-on         # back to normal; it shuts down at the next 08:30
+```
+
+Being logged in over SSH at 08:30 also keeps it on that day.
+
 ## Every week: look at the next words
 
 ```bash
@@ -38,12 +48,17 @@ To ban a word for good, add it to `config/blocklist.txt`. It takes effect at the
 | `review [--count N]` | Write a random sample to `data/review.csv` for a Tamil reader |
 | `auth` / `channels` / `post-test` | WhatsApp login, channel list, test post |
 | `validate` | Check the settings |
+| `wake [--minutes N]` | Set the RTC wake alarm for the next morning, or N minutes from now (root) |
+| `can-sleep` | Exit 1 unless today's post is done and `POWER_SAVING=true` |
+| `power-off [--dry-run]` | Set the wake alarm, read it back, shut down; stays on if something looks off (root) |
 
 ## Logs
 
 ```bash
 journalctl -u tamil-word --since today          # posting
 journalctl -u tamil-word-check --since today    # backup and check
+journalctl -u tamil-word-power -u tamil-word-wake -b -1   # last shutdown and its alarm
+journalctl --list-boots | tail                  # one boot per morning with power saving
 systemctl list-timers 'tamil-word*'             # next runs
 ```
 
@@ -94,3 +109,10 @@ Posts made after that backup are missing from the restored history. Add them wit
 
 **Wiktionary "HTTP 429".** Too many requests. The client waits and retries by itself. Setting
 `WIKIMEDIA_CONTACT` raises the limit.
+
+**The Pi did not wake up (no post, no alert).** Replug the power. Then look at
+`journalctl -u tamil-word-power -b -1` for the alarm it set. If wake-up keeps failing, set `POWER_SAVING=false`:
+the Pi then stays on.
+
+**It never shuts down.** `journalctl -u tamil-word-power --since today` says why: day not done, an SSH login,
+`data/stay-on`, or a clock problem.

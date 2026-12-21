@@ -2,6 +2,7 @@
 
 import os
 from dataclasses import dataclass, field
+from datetime import time
 from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -47,6 +48,9 @@ class Settings:
     wikimedia_contact: str | None = None
     backups: Path = Path("data/backups")
     alert_whatsapp: bool = True
+    power_saving: bool = False
+    wake_time: time = time(7, 45)
+    stay_on_file: Path = Path("data/stay-on")
 
     @classmethod
     def load(cls, env: dict[str, str] | None = None, env_file: Path = Path(".env")) -> "Settings":
@@ -65,6 +69,10 @@ class Settings:
             timezone = ZoneInfo(get("TZ", "Asia/Kolkata"))
         except (ZoneInfoNotFoundError, ValueError) as exc:
             raise ConfigError(f"Unknown time zone {get('TZ')!r}") from exc
+        try:
+            wake_time = time.fromisoformat(get("WAKE_TIME", "07:45"))
+        except ValueError as exc:
+            raise ConfigError(f"WAKE_TIME must be HH:MM, not {get('WAKE_TIME')!r}") from exc
         channel = get("WHATSAPP_CHANNEL_ID")
         if channel and not channel.endswith("@newsletter"):
             raise ConfigError("WHATSAPP_CHANNEL_ID must end in @newsletter")
@@ -84,6 +92,9 @@ class Settings:
             wikimedia_contact=get("WIKIMEDIA_CONTACT") or None,
             backups=Path(get("BACKUP_PATH", "data/backups")),
             alert_whatsapp=_flag(get("ALERT_WHATSAPP", "true"), "ALERT_WHATSAPP"),
+            power_saving=_flag(get("POWER_SAVING", "false"), "POWER_SAVING"),
+            wake_time=wake_time,
+            stay_on_file=Path(get("STAY_ON_FILE", "data/stay-on")),
         )
 
     def require_channel(self) -> str:

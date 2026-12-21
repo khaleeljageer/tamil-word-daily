@@ -4,13 +4,14 @@ import argparse
 import csv
 import json
 import os
+import subprocess
 import sys
 import time
-from datetime import date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from tamil_word import backup as backups
-from tamil_word import db, harvest, health, service, vocabulary, whatsapp, wordqueue
+from tamil_word import db, harvest, health, power, service, vocabulary, whatsapp, wordqueue
 from tamil_word.config import ConfigError, Settings
 from tamil_word.publishers import PublishUncertain, WhatsAppPublisher
 from tamil_word.wiktionary import Wiktionary
@@ -205,10 +206,27 @@ def status(settings: Settings, args: argparse.Namespace) -> None:
     print(f"Live posting: {'off (DRY_RUN=true)' if settings.dry_run else 'ON'}")
     print(f"Logged in:    {'yes' if settings.session.exists() else 'no'}")
     print(f"Today:        {row['status'] if row else 'not posted'}")
+    print(f"Power saving: {_power_line(settings)}")
     print(
         f"Words ready:  {queue.get('ready', 0)} (published {queue.get('published', 0)},"
         f" rejected {queue.get('rejected', 0)})"
     )
+
+
+def _power_line(settings: Settings) -> str:
+    if not settings.power_saving:
+        return "off (always on)"
+    try:
+        held = (power.RTC / "wakealarm").read_text().strip()
+    except OSError:
+        held = ""
+    alarm = (
+        f"wake alarm {datetime.fromtimestamp(int(held), settings.timezone):%Y-%m-%d %H:%M}"
+        if held
+        else "NO wake alarm set"
+    )
+    stay = ", stay-on file present" if settings.stay_on_file.exists() else ""
+    return f"on, wakes {settings.wake_time:%H:%M}; {alarm}{stay}"
 
 
 def backup(settings: Settings, args: argparse.Namespace) -> None:
@@ -245,6 +263,51 @@ def check(settings: Settings, args: argparse.Namespace) -> None:
             sys.exit(f"Error: could not send the alert either ({exc})")
     if not args.test_alert:
         sys.exit(1)
+
+
+# --- Power saving (Raspberry Pi 5 RTC) ----------------------------------------------------
+
+
+def wake(settings: Settings, args: argparse.Namespace) -> None:
+    """Set the RTC wake alarm (root). Runs at every boot so a crash or power cut never loses it."""
+    now = datetime.now(UTC)
+    if args.minutes:
+        when = now + timedelta(minutes=args.minutes)
+    elif settings.power_saving:
+        when = power.next_wake(now, settings.wake_time, settings.timezone)
+    else:
+        print("POWER_SAVING is off: no wake alarm set.")
+        return
+    power.set_alarm(when)
+    print(f"Wake alarm set and read back: {when.astimezone(settings.timezone):%Y-%m-%d %H:%M %Z}")
+
+
+def can_sleep(settings: Settings, args: argparse.Namespace) -> None:
+    """Exit 1 unless today's work is done (app user; systemd ExecCondition)."""
+    if not settings.power_saving:
+        sys.exit("Staying on: POWER_SAVING is off.")
+    database = db.connect(settings.database)
+    if problem := power.day_problem(database, settings.require_channel(), today(settings)):
+        sys.exit(f"Staying on: {problem}.")
+    print("Today's work is done.")
+
+
+def power_off(settings: Settings, args: argparse.Namespace) -> None:
+    """Set tomorrow's wake alarm, read it back, then shut down (root)."""
+    if not settings.power_saving:
+        sys.exit("Staying on: POWER_SAVING is off.")
+    if reasons := power.reasons_to_stay_on(settings.stay_on_file):
+        print("Staying on: " + "; ".join(reasons) + ".")
+        return
+    when = power.next_wake(datetime.now(UTC), settings.wake_time, settings.timezone)
+    if args.dry_run:
+        print(
+            f"Would wake at {when.astimezone(settings.timezone):%Y-%m-%d %H:%M %Z} and shut down."
+        )
+        return
+    power.set_alarm(when)
+    print(f"Wake alarm set: {when.astimezone(settings.timezone):%Y-%m-%d %H:%M %Z}. Shutting down.")
+    subprocess.run(["systemctl", "poweroff"], check=True)
 
 
 def validate(settings: Settings, args: argparse.Namespace) -> None:
@@ -305,6 +368,11 @@ def build_parser() -> argparse.ArgumentParser:
     back.add_argument("--yes", action="store_true", help="confirm")
     watch = command("check", check, "alert on WhatsApp if today's post or backup failed")
     watch.add_argument("--test-alert", action="store_true", help="send a test alert")
+    alarm = command("wake", wake, "set the RTC wake alarm (root)")
+    alarm.add_argument("--minutes", type=int, help="wake this many minutes from now (testing)")
+    command("can-sleep", can_sleep, "exit 1 unless today's work is done")
+    off = command("power-off", power_off, "set the wake alarm, then shut down (root)")
+    off.add_argument("--dry-run", action="store_true", help="only say what would happen")
 
     return parser
 
@@ -319,6 +387,7 @@ def main() -> None:
         whatsapp.WhatsAppError,
         service.Busy,
         service.NeedsAttention,
+        power.PowerError,
     ) as exc:
         sys.exit(f"Error: {exc}")
     except PublishUncertain as exc:

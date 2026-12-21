@@ -1,0 +1,17 @@
+[Unit]
+Description=Set the RTC wake alarm for the next posting morning
+# The RTC has no battery: after a power cut its time is only right once the clock is synced.
+Wants=time-sync.target
+After=time-sync.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=@DIR@
+ExecStart=@DIR@/.venv/bin/tamil-word wake
+Environment=PYTHONUNBUFFERED=1
+ProtectHome=read-only
+PrivateTmp=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

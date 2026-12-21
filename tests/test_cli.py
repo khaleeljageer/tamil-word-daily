@@ -23,6 +23,9 @@ COMMANDS = {
     "backup": [],
     "restore": ["copy.db"],
     "check": [],
+    "wake": [],
+    "can-sleep": [],
+    "power-off": [],
 }
 
 

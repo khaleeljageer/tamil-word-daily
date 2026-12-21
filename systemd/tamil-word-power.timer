@@ -1,0 +1,11 @@
+[Unit]
+Description=Power off at 08:30 IST after the day's post and check
+
+[Timer]
+OnCalendar=*-*-* 08:30:00 Asia/Kolkata
+AccuracySec=1s
+# Never catch up: a Pi started later in the day stays on until the next morning.
+Persistent=false
+
+[Install]
+WantedBy=timers.target
